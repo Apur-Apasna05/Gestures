@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samvaad — Multimodal Sign Language Communication Platform</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-dark">
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header" role="banner">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
+            <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
+            <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">SAMVAAD</h1>
+          <p class="brand-subtitle">AI Multimodal Sign Language Communication System</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="status-pill" id="topicBadge">
+          <span class="pulse-dot"></span>
+          <span id="activeTopicText">TOPIC: GENERAL</span>
+        </div>
+        <div class="status-pill" id="ttsStatusBadge">
+          <span id="ttsStatusText">TTS: READY</span>
+        </div>
+        <button class="btn btn-secondary" id="langSwitchBtn" title="Switch Language">
+          <span id="langBtnText">LANG: ENGLISH</span>
+        </button>
+        <button class="btn btn-icon" id="themeToggleBtn" title="Toggle High Contrast / Dark Mode" aria-label="Toggle Theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sun">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid" role="main">
+      <!-- Left Column: Camera & Live Recognition -->
+      <section class="viewport-section" aria-labelledby="viewportTitle">
+        <h2 id="viewportTitle" class="visually-hidden">Live Video and Multimodal Recognition</h2>
+
+        <!-- Camera Container -->
+        <div class="camera-card">
+          <div class="camera-header">
+            <span class="tag tag-live"><span class="live-dot"></span> LIVE CAMERA</span>
+            <span class="telemetry-item" id="cameraFps">30.0 FPS</span>
+          </div>
+          <div class="camera-canvas-wrapper">
+            <video id="webcamVideo" autoplay playsinline muted class="camera-video"></video>
+            <canvas id="overlayCanvas" class="camera-canvas"></canvas>
+          </div>
+          <div class="camera-footer">
+            <span id="handsCountBadge" class="telemetry-badge">Hands: 0</span>
+            <span id="faceCountBadge" class="telemetry-badge">Face: Active</span>
+            <button class="btn btn-sm btn-outline" id="cameraToggleBtn">Camera On/Off</button>
+          </div>
+        </div>
+
+        <!-- Recognition & Multimodal Hero Cards -->
+        <div class="hero-grid">
+          <!-- Recognized Sign Card -->
+          <div class="card hero-card" id="signHeroCard">
+            <div class="card-label">RECOGNIZED SIGN (SMOOTHED)</div>
+            <div class="hero-value" id="recognizedSignText">WAITING...</div>
+            <div class="confidence-bar-bg">
+              <div class="confidence-bar-fill" id="signConfidenceBar" style="width: 0%;"></div>
+            </div>
+            <div class="card-meta" id="signMetaText">Confidence: 0% | Stability: 0%</div>
+          </div>
+
+          <!-- Non-Manual Facial Expression Card -->
+          <div class="card hero-card" id="expressionHeroCard">
+            <div class="card-label">FACIAL EXPRESSION (NON-MANUAL)</div>
+            <div class="hero-value hero-expr" id="expressionText">NEUTRAL</div>
+            <div class="confidence-bar-bg">
+              <div class="confidence-bar-fill expr-fill" id="expressionConfidenceBar" style="width: 95%;"></div>
+            </div>
+            <div class="card-meta" id="expressionMetaText">Appears neutral / baseline</div>
+          </div>
+        </div>
+
+        <!-- Fused Multimodal Intent Banner -->
+        <div class="card fused-card" id="fusedCard">
+          <div class="fused-header">
+            <span class="card-label">MULTIMODAL FUSED INTENT:</span>
+            <span class="badge badge-mood" id="fusedMoodBadge">DECLARATIVE</span>
+          </div>
+          <div class="fused-text" id="fusedIntentText">—</div>
+          <div class="fused-sub" id="fusedSubText">Sign & Expression synchronized</div>
+        </div>
+      </section>
+
+      <!-- Right Column: Natural Translation & Two-Way Conversation -->
+      <section class="conversation-section" aria-labelledby="convoTitle">
+        <h2 id="convoTitle" class="visually-hidden">Two-Way Conversation & Spoken Translation</h2>
+
+        <!-- Natural Spoken Translation Card -->
+        <div class="card translation-card">
+          <div class="card-header-row">
+            <span class="card-label">NATURAL SPOKEN SPEECH (OUTPUT):</span>
+            <button class="btn btn-sm btn-primary" id="speakNowBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon-svg">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              Speak
+            </button>
+          </div>
+          <div class="speech-output-box" id="speechOutputText">
+            "(Signing in progress... Hold signs in sequence to vocalize)"
+          </div>
+          <div class="raw-sentence-text" id="rawSentenceText">Raw Gloss: —</div>
+        </div>
+
+        <!-- Two-Way Dialogue History Transcript -->
+        <div class="card transcript-card">
+          <div class="card-header-row">
+            <span class="card-label">TWO-WAY DIALOGUE TRANSCRIPT</span>
+            <button class="btn btn-sm btn-ghost" id="clearTranscriptBtn">Clear</button>
+          </div>
+          <div class="transcript-log" id="transcriptLog" role="log" aria-live="polite">
+            <div class="turn-item turn-system">
+              <span class="turn-sender">System:</span>
+              <span class="turn-content">Samvaad session started. Begin signing to converse.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hearing Partner Reply Input Bar -->
+        <div class="card partner-input-card">
+          <label for="partnerInput" class="card-label">HEARING PARTNER REPLY (TEXT OR SPEECH):</label>
+          <div class="input-row">
+            <input type="text" id="partnerInput" class="input-text" placeholder="Type a message or response for the signer..." autocomplete="off">
+            <button class="btn btn-primary" id="sendPartnerBtn">Send</button>
+          </div>
+          <div class="partner-quick-replies">
+            <button class="btn-chip" data-text="Hello! How can I help you?">"Hello! How can I help?"</button>
+            <button class="btn-chip" data-text="Would you like some water?">"Would you like water?"</button>
+            <button class="btn-chip" data-text="Yes, understood.">"Yes, understood."</button>
+            <button class="btn-chip" data-text="Thank you very much!">"Thank you!"</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

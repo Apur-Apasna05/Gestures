@@ -1,0 +1,32 @@
+{
+  "profile_name": "SignLanguage_MNIST_Alphabet",
+  "language": "ISL_ASL_FingerSpelling",
+  "description": "24 Static Finger-Spelling Alphabet Classes (A-Y except J and Z) from the Sign Language MNIST Dataset",
+  "version": "1.0.0",
+  "words": [
+    {"gloss": "A", "english_text": "Letter A", "hindi_text": "अक्षर ए", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "B", "english_text": "Letter B", "hindi_text": "अक्षर बी", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "C", "english_text": "Letter C", "hindi_text": "अक्षर सी", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "D", "english_text": "Letter D", "hindi_text": "अक्षर डी", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "E", "english_text": "Letter E", "hindi_text": "अक्षर ई", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "F", "english_text": "Letter F", "hindi_text": "अक्षर एफ", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "G", "english_text": "Letter G", "hindi_text": "अक्षर जी", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "H", "english_text": "Letter H", "hindi_text": "अक्षर एच", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "I", "english_text": "Letter I", "hindi_text": "अक्षर आई", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "K", "english_text": "Letter K", "hindi_text": "अक्षर के", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "L", "english_text": "Letter L", "hindi_text": "अक्षर एल", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "M", "english_text": "Letter M", "hindi_text": "अक्षर एम", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "N", "english_text": "Letter N", "hindi_text": "अक्षर एन", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "O", "english_text": "Letter O", "hindi_text": "अक्षर ओ", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "P", "english_text": "Letter P", "hindi_text": "अक्षर पी", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "Q", "english_text": "Letter Q", "hindi_text": "अक्षर क्यू", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "R", "english_text": "Letter R", "hindi_text": "अक्षर आर", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "S", "english_text": "Letter S", "hindi_text": "अक्षर एस", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "T", "english_text": "Letter T", "hindi_text": "अक्षर टी", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "U", "english_text": "Letter U", "hindi_text": "अक्षर यू", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "V", "english_text": "Letter V", "hindi_text": "अक्षर वी", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "W", "english_text": "Letter W", "hindi_text": "अक्षर डब्ल्यू", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "X", "english_text": "Letter X", "hindi_text": "अक्षर एक्स", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1},
+    {"gloss": "Y", "english_text": "Letter Y", "hindi_text": "अक्षर वाई", "category": "General", "sign_type": "Static", "hands": "Single", "difficulty": 1}
+  ]
+}

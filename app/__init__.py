@@ -1,0 +1,3 @@
+"""
+Root app package initialization.
+"""

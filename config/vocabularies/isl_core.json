@@ -1,0 +1,207 @@
+{
+  "profile_id": "isl_core",
+  "language_name": "Indian Sign Language (ISL)",
+  "language_code": "ISL",
+  "version": "1.0.0",
+  "description": "Core vocabulary dictionary for Indian Sign Language accessibility assistance.",
+  "words": [
+    {
+      "gloss": "HELLO",
+      "display_text": "Hello",
+      "sign_type": "STATIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "GREETINGS",
+      "description": "Open flat palm facing camera with fingers held upright near head.",
+      "language": "ISL",
+      "aliases": ["HI", "GREETINGS"],
+      "is_active": true
+    },
+    {
+      "gloss": "HELLO_WAVE",
+      "display_text": "Hello (Wave)",
+      "sign_type": "DYNAMIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "GREETINGS",
+      "description": "Open upright palm oscillating side to side in a waving motion.",
+      "language": "ISL",
+      "aliases": ["WAVE", "HI_WAVE"],
+      "is_active": true
+    },
+    {
+      "gloss": "THANK_YOU",
+      "display_text": "Thank You",
+      "sign_type": "STATIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "COURTESY",
+      "description": "Flat hand with fingertips touching chin or lips and extending outward.",
+      "language": "ISL",
+      "aliases": ["THANKS"],
+      "is_active": true
+    },
+    {
+      "gloss": "PLEASE",
+      "display_text": "Please",
+      "sign_type": "STATIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "COURTESY",
+      "description": "Flat open hand placed on center of chest in a circular gentle motion.",
+      "language": "ISL",
+      "aliases": ["KINDLY"],
+      "is_active": true
+    },
+    {
+      "gloss": "YES",
+      "display_text": "Yes",
+      "sign_type": "STATIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "RESPONSES",
+      "description": "Closed fist with thumb across fingers, tilting downward like a nodding head.",
+      "language": "ISL",
+      "aliases": ["AGREE", "CORRECT"],
+      "is_active": true
+    },
+    {
+      "gloss": "NO",
+      "display_text": "No",
+      "sign_type": "STATIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "RESPONSES",
+      "description": "Index and middle fingers extended, snapping down together onto the thumb.",
+      "language": "ISL",
+      "aliases": ["DISAGREE", "NEGATIVE"],
+      "is_active": true
+    },
+    {
+      "gloss": "HELP",
+      "display_text": "Help",
+      "sign_type": "DYNAMIC",
+      "hand_requirement": "TWO_HANDS",
+      "category": "EMERGENCY",
+      "description": "Closed fist with thumb upright placed onto flat open non-dominant palm, moving upward.",
+      "language": "ISL",
+      "aliases": ["ASSIST", "EMERGENCY"],
+      "is_active": true
+    },
+    {
+      "gloss": "WATER",
+      "display_text": "Water",
+      "sign_type": "STATIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "NEEDS",
+      "description": "'W' hand shape with three middle fingers upright, index finger tapping near side of chin.",
+      "language": "ISL",
+      "aliases": ["DRINK"],
+      "is_active": true
+    },
+    {
+      "gloss": "FOOD",
+      "display_text": "Food",
+      "sign_type": "STATIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "NEEDS",
+      "description": "Flattened O hand shape with all fingertips grouped together touching lips.",
+      "language": "ISL",
+      "aliases": ["EAT", "HUNGRY", "MEAL"],
+      "is_active": true
+    },
+    {
+      "gloss": "BATHROOM",
+      "display_text": "Bathroom",
+      "sign_type": "STATIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "NEEDS",
+      "description": "'T' hand shape with thumb tucked between index and middle fingers, shaken gently.",
+      "language": "ISL",
+      "aliases": ["RESTROOM", "TOILET", "WASHROOM"],
+      "is_active": true
+    },
+    {
+      "gloss": "STOP",
+      "display_text": "Stop",
+      "sign_type": "STATIC",
+      "hand_requirement": "TWO_HANDS",
+      "category": "EMERGENCY",
+      "description": "Dominant flat open hand coming down perpendicular onto flat non-dominant palm.",
+      "language": "ISL",
+      "aliases": ["HALT", "CEASE"],
+      "is_active": true
+    },
+    {
+      "gloss": "GOODBYE",
+      "display_text": "Goodbye",
+      "sign_type": "DYNAMIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "GREETINGS",
+      "description": "Open hand with fingers flexing open and closed together in a parting wave.",
+      "language": "ISL",
+      "aliases": ["BYE", "FAREWELL"],
+      "is_active": true
+    },
+    {
+      "gloss": "MORE",
+      "display_text": "More",
+      "sign_type": "DYNAMIC",
+      "hand_requirement": "TWO_HANDS",
+      "category": "NEEDS",
+      "description": "Both hands in flattened O shapes repeatedly tapping fingertips together.",
+      "language": "ISL",
+      "aliases": ["EXTRA", "AGAIN"],
+      "is_active": true
+    },
+    {
+      "gloss": "NAME",
+      "display_text": "Name",
+      "sign_type": "STATIC",
+      "hand_requirement": "TWO_HANDS",
+      "category": "PRONOUNS",
+      "description": "Index and middle fingers of both hands extended, tapping each other perpendicularly.",
+      "language": "ISL",
+      "aliases": ["IDENTITY"],
+      "is_active": true
+    },
+    {
+      "gloss": "HOW",
+      "display_text": "How",
+      "sign_type": "DYNAMIC",
+      "hand_requirement": "TWO_HANDS",
+      "category": "QUESTIONS",
+      "description": "Both hands curved with knuckles touching, rolling outward and palms facing up.",
+      "language": "ISL",
+      "aliases": ["HOW_ARE_YOU"],
+      "is_active": true
+    },
+    {
+      "gloss": "YOU",
+      "display_text": "You",
+      "sign_type": "STATIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "PRONOUNS",
+      "description": "Index finger pointing directly forward toward conversation partner.",
+      "language": "ISL",
+      "aliases": ["YOUR"],
+      "is_active": true
+    },
+    {
+      "gloss": "I_ME",
+      "display_text": "I / Me",
+      "sign_type": "STATIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "PRONOUNS",
+      "description": "Index finger pointing directly inward toward center of signer's chest.",
+      "language": "ISL",
+      "aliases": ["I", "ME", "MY"],
+      "is_active": true
+    },
+    {
+      "gloss": "COME_HERE",
+      "display_text": "Come Here",
+      "sign_type": "DYNAMIC",
+      "hand_requirement": "ONE_HAND",
+      "category": "ACTIONS",
+      "description": "Index finger extended, flexing in an inviting curling motion toward oneself.",
+      "language": "ISL",
+      "aliases": ["COME", "APPROACH"],
+      "is_active": true
+    }
+  ]
+}
