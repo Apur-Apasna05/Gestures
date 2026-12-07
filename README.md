@@ -1,204 +1,161 @@
 # Samvaad (SignBridge)
-## Real-Time Multimodal Sign Language & Accessibility Platform
 
-**Samvaad** (संवाद / *Dialogue*) is an AI-powered multimodal sign language communication and translation system. It bridges communication gaps between Deaf/Hard-of-Hearing individuals and hearing individuals in real-time through simultaneous hand tracking, 478-point 3D facial expression analysis, non-manual linguistic marker fusion, bi-directional English/Hindi translation, asynchronous voice synthesis (TTS), speech-to-text (STT) for hearing partners, and a modern accessible Web UI.
+**Real-Time Multimodal Sign Language Communication & Accessibility Platform**
+
+**Samvaad** (संवाद / *Dialogue*) is an AI-powered multimodal sign language recognition and translation system. It bridges communication between Deaf/Hard-of-Hearing individuals and hearing partners in real time through dual-hand tracking, 478-point 3D facial expression analysis, non-manual linguistic marker fusion, English/Hindi translation, asynchronous text-to-speech (TTS), speech-to-text (STT) for hearing partners, and a FastAPI web dashboard.
 
 ---
 
-## 🌟 Core System Architecture & Features
+## Architecture
 
 ```mermaid
 flowchart TD
-    Cam[Webcam Video Stream 30 FPS] --> MP_Hands[MediaPipe Hand Tracker 21 Landmarks x 2]
-    Cam --> MP_Face[MediaPipe FaceMesh 478 Landmarks]
-    
-    MP_Hands --> Norm[Translation & Scale Normalizer]
-    Norm --> StaticClf[Static Gesture Classifier RandomForest / SVM / MLP]
-    Norm --> SeqBuf[Dynamic Sequence Buffer 30 Frames] --> DynGRU[PyTorch Bi-Directional GRU]
-    MP_Hands --> BiMan[Bimanual Geometry Extractor & Two-Handed Classifier]
-    
-    MP_Face --> NonManual[Non-Manual Feature Extractor Brows / Mouth / Head Pose]
-    NonManual --> ExprClf[Facial Expression Classifier]
-    NonManual --> Emo[Multimodal Emotion Analyzer Valence / Arousal]
-    
-    StaticClf & DynGRU & BiMan --> TempSmooth[Temporal Hand Smoother]
-    ExprClf --> ExprSmooth[Temporal Expression Smoother]
-    
-    TempSmooth & ExprSmooth --> Fusion[Multimodal Sign + Expression Fusion Engine]
-    Fusion --> Boundary[Continuous Sign Segmentation & Boundary Detector]
-    Boundary --> SentEngine[Word Buffer & Sentence Formation Engine]
-    
-    SentEngine --> ContextMgr[Conversation Memory & Topic Disambiguator]
-    ContextMgr --> Trans[Natural Language Translation English / Hindi]
-    
-    Trans --> TTS[Async pyttsx3 Speech Synthesizer]
-    TTS --> Voice[Speaker Output Audio]
-    
-    Mic[Hearing Partner Voice] --> STT[Speech-to-Text Listener] --> ContextMgr
-    
-    ContextMgr & Fusion & Trans --> WebHub[FastAPI WebSocket Hub & Web Dashboard]
+    Cam["Webcam Video Stream (30 FPS)"] --> MP_Hands["MediaPipe Hand Tracker (21 Landmarks x 2)"]
+    Cam --> MP_Face["MediaPipe FaceMesh (478 Landmarks)"]
+
+    MP_Hands --> Norm["Translation & Scale Normalizer"]
+    Norm --> StaticClf["Static Gesture Classifier (RF / SVM / MLP / MNIST CNN)"]
+    Norm --> SeqBuf["Dynamic Sequence Buffer"] --> DynGRU["PyTorch Bi-Directional GRU / LSTM"]
+    MP_Hands --> BiMan["Bimanual Geometry & Two-Handed Classifier"]
+
+    MP_Face --> NonManual["Non-Manual Feature Extractor (Brows / Mouth / Head Pose)"]
+    NonManual --> ExprClf["Facial Expression Classifier"]
+    NonManual --> Emo["Multimodal Emotion Analyzer (Valence / Arousal)"]
+
+    StaticClf & DynGRU & BiMan --> TempSmooth["Temporal Hand Smoother"]
+    ExprClf --> ExprSmooth["Temporal Expression Smoother"]
+
+    TempSmooth & ExprSmooth --> Fusion["Multimodal Sign + Expression Fusion Engine"]
+    Fusion --> Boundary["Continuous Sign Segmentation & Boundary Detector"]
+    Boundary --> SentEngine["Word Buffer & Sentence Formation Engine"]
+
+    SentEngine --> ContextMgr["Conversation Memory & Topic Disambiguator"]
+    ContextMgr --> Trans["Natural Language Translation (English / Hindi)"]
+
+    Trans --> TTS["Async pyttsx3 Speech Synthesizer"]
+    TTS --> Voice["Speaker Audio Output"]
+
+    Mic["Hearing Partner Voice"] --> STT["Speech-to-Text Listener"] --> ContextMgr
+
+    ContextMgr & Fusion & Trans --> WebHub["FastAPI WebSocket Hub & Web Dashboard"]
 ```
 
 ---
 
-## 📁 Repository Structure
+## Key Capabilities
 
-```
-c:\gestures\
+| Module | Purpose |
+| :--- | :--- |
+| **Hand & Face Tracking** | MediaPipe 21-point dual-hand tracking and 478-point 3D facial mesh extraction |
+| **Static & Alphabet Recognition** | Random Forest, SVM, MLP, finger-state rules, and Sign Language MNIST CNN/RF models |
+| **Dynamic & Bimanual Signs** | PyTorch GRU/LSTM temporal sequence modeling and two-handed bimanual geometry |
+| **Non-Manual Markers & Emotion** | Facial expression classification, valence/arousal analysis, and sign-expression fusion |
+| **Continuous Sentence Pipeline** | Coarticulation boundary detection, word buffering, and sentence formation rules |
+| **Dialogue & Translation** | Conversation memory, topic disambiguation, and bi-directional English / Hindi translation |
+| **Voice & Web Accessibility** | Async `pyttsx3` TTS, hearing-partner STT, OpenCV desktop HUD, and FastAPI WebSocket UI |
+
+---
+
+## Repository Structure
+
+```text
+gestures/
+├── app/
+│   └── main.py                     # ASGI app re-export
 ├── backend/
-│   ├── benchmarking/           # Phase 23: Latency & performance profiler
-│   │   ├── __init__.py
-│   │   └── profiler.py
-│   ├── camera/                 # Phase 1: Camera manager & threaded video capture
-│   │   ├── __init__.py
-│   │   ├── manager.py
-│   │   └── video_stream.py
-│   ├── config/                 # Centralized type-safe Pydantic configuration
-│   │   ├── __init__.py
-│   │   └── settings.py
-│   ├── conversation/           # Phase 13: Dialogue memory, context tracking & disambiguation
-│   │   ├── __init__.py
-│   │   ├── context_manager.py
-│   │   ├── disambiguator.py
-│   │   ├── memory.py
-│   │   └── models.py
-│   ├── dynamic_gesture/        # Phase 8 & 17: PyTorch GRU dynamic sequences & augmentor
-│   │   ├── __init__.py
-│   │   ├── augmentor.py
-│   │   ├── evaluator.py
-│   │   ├── model.py
-│   │   ├── network.py
-│   │   ├── sequence_buffer.py
-│   │   └── trainer.py
-│   ├── emotion/                # Phase 19: Multimodal emotion & sentiment analysis
-│   │   ├── __init__.py
-│   │   ├── analyzer.py
-│   │   └── models.py
-│   ├── expression_recognition/ # Phase 11: Facial expression classification & smoothing
-│   │   ├── __init__.py
-│   │   ├── classifier.py
-│   │   ├── models.py
-│   │   └── smoother.py
-│   ├── face_detection/         # Phase 10: 478 3D facial landmark mesh & non-manual markers
-│   │   ├── __init__.py
-│   │   ├── detector.py
-│   │   ├── markers.py
-│   │   ├── models.py
-│   │   └── visualizer.py
-│   ├── gesture_recognition/    # Phase 6 & 7: Static gesture classifier & temporal smoother
-│   │   ├── __init__.py
-│   │   ├── classifier.py
-│   │   ├── models.py
-│   │   ├── smoother.py
-│   │   └── trainer.py
-│   ├── hand_detection/         # Phase 2: Dual-hand tracking & landmark extraction
-│   │   ├── __init__.py
-│   │   ├── detector.py
-│   │   ├── models.py
-│   │   └── visualizer.py
-│   ├── multimodal_fusion/      # Phase 12: Sign + Expression semantic synthesis
-│   │   ├── __init__.py
-│   │   ├── engine.py
-│   │   ├── models.py
-│   │   └── rules.py
-│   ├── personalization/        # Phase 22: Offline user calibration & profile manager
-│   │   ├── __init__.py
-│   │   ├── calibrator.py
-│   │   └── models.py
-│   ├── preprocessing/          # Phase 3: Coordinate normalization & feature extraction
-│   │   ├── __init__.py
-│   │   ├── extractor.py
-│   │   ├── normalizer.py
-│   │   └── validator.py
-│   ├── segmentation/           # Phase 21: Continuous sign segmentation & coarticulation
-│   │   ├── __init__.py
-│   │   ├── boundary_detector.py
-│   │   └── models.py
-│   ├── sentence_formation/     # Phase 9: Hold debouncer, word buffer & sentence engine
-│   │   ├── __init__.py
-│   │   ├── engine.py
-│   │   ├── linguistic_rules.py
-│   │   ├── models.py
-│   │   └── word_buffer.py
-│   ├── server/                 # Phase 16: FastAPI backend & accessibility web dashboard
-│   │   ├── __init__.py
-│   │   ├── app.py
-│   │   ├── models.py
-│   │   └── static/
-│   │       ├── app.js
-│   │       ├── index.html
-│   │       └── style.css
-│   ├── stt/                    # Phase 20: Hearing partner speech-to-text listener
-│   │   ├── __init__.py
-│   │   ├── models.py
-│   │   └── transcriber.py
-│   ├── tests/                  # 174 Unit and Integration Tests (100% Pass Rate)
-│   ├── translation/            # Phase 14: Natural language translation (English/Hindi)
-│   │   ├── __init__.py
-│   │   ├── grammar_rules.py
-│   │   ├── models.py
-│   │   └── translator.py
-│   ├── tts/                    # Phase 15: Asynchronous voice synthesis engine
-│   │   ├── __init__.py
-│   │   ├── audio_player.py
-│   │   ├── models.py
-│   │   └── synthesizer.py
-│   ├── two_handed/             # Phase 18: Compound bimanual sign recognition
-│   │   ├── __init__.py
-│   │   ├── classifier.py
-│   │   ├── geometry.py
-│   │   └── models.py
-│   ├── vocabulary/             # Phase 9: ISL dictionary profiles & registry
-│   │   ├── __init__.py
-│   │   ├── loader.py
-│   │   ├── models.py
-│   │   └── registry.py
-│   └── main.py                 # Live multimodal runtime pipeline & OpenCV HUD
-├── config/                     # Configuration and vocabulary dictionary profiles
-│   ├── profiles/               # User calibration profiles
-│   └── vocabularies/           # ISL vocabulary JSON profiles
-├── run_app.py                  # Entrypoint: Launch full desktop HUD pipeline
-├── run_server.py               # Entrypoint: Launch accessibility web server & dashboard
-└── requirements.txt            # Python dependencies
+│   ├── app/                        # Application entrypoint wrapper
+│   ├── benchmarking/               # Latency & pipeline profiler
+│   ├── camera/                     # Camera capture, exceptions & diagnostics
+│   ├── config/                     # Settings, logging & vocabulary config
+│   ├── conversation/               # Dialogue memory, context & disambiguation
+│   ├── data_collection/            # Recording studio & Sign Language MNIST loader
+│   ├── dynamic_gesture/            # PyTorch GRU/LSTM sequence models & trainer
+│   ├── emotion/                    # Multimodal emotion & sentiment analyzer
+│   ├── expression_recognition/     # Facial expression classifier & smoother
+│   ├── face_detection/             # 478-point FaceMesh & non-manual markers
+│   ├── gesture_recognition/        # Static, finger-state & MNIST classifiers
+│   ├── hand_detection/             # Dual-hand landmark detector & visualizer
+│   ├── multimodal_fusion/          # Sign + facial expression semantic fusion
+│   ├── personalization/            # User calibration profiles
+│   ├── preprocessing/              # Landmark normalization & feature extraction
+│   ├── segmentation/               # Continuous sign boundary detection
+│   ├── sentence_formation/         # Word buffer & sentence construction rules
+│   ├── server/                     # FastAPI server, WebSockets & static web UI
+│   ├── stt/                        # Speech-to-text listener
+│   ├── tests/                      # Unit and integration test suite
+│   ├── translation/                # English / Hindi grammar & translation
+│   ├── tts/                        # Asynchronous speech synthesizer & audio player
+│   ├── two_handed/                 # Bimanual geometry & compound sign classifier
+│   ├── vocabulary/                 # ISL dictionary loader & registry
+│   ├── collect_data.py             # CLI: interactive dataset collector
+│   ├── main.py                     # Live multimodal runtime & OpenCV HUD
+│   ├── train_dynamic_model.py      # CLI: train GRU/LSTM dynamic gesture model
+│   └── train_static_model.py       # CLI: train RF/MLP/SVM static gesture model
+├── config/
+│   └── vocabularies/isl_core.json  # Core ISL vocabulary profile
+├── data/
+│   └── vocabulary/                 # Sign Language MNIST label mapping
+├── models/
+│   ├── face_landmarker.task        # MediaPipe face landmarker bundle
+│   └── hand_landmarker.task        # MediaPipe hand landmarker bundle
+├── diagnose_camera.py              # Camera & hand tracking diagnostic runner
+├── requirements.txt                # Python dependencies
+├── run_app.py                      # Launch desktop OpenCV HUD pipeline
+├── run_server.py                   # Launch FastAPI web dashboard
+└── train_mnist.py                  # Train Sign Language MNIST CNN & Random Forest
 ```
 
 ---
 
-## 🚀 Quickstart & Usage
+## Quickstart
 
-### 1. Installation
+### 1. Setup Environment (PowerShell)
+
 ```powershell
-# Create and activate virtual environment
+cd c:\gestures
 python -m venv .venv
-.\.venv\Scripts\activate
-
-# Install dependencies
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 2. Launch Accessibility Web Dashboard
+### 2. Launch the Web Dashboard
+
 ```powershell
 python run_server.py
 ```
-Open your browser and navigate to:
-👉 **`http://127.0.0.1:8000`**
 
-### 3. Launch Desktop OpenCV HUD Application
+Open **`http://127.0.0.1:8000`** in your browser.
+
+### 3. Launch the Desktop OpenCV HUD
+
 ```powershell
 python run_app.py
 ```
-**Interactive Hotkeys:**
-- `[Q]`: Quit application
-- `[C]`: Clear current sentence buffer
-- `[ENTER]`: Manually commit current sentence to dialogue history and vocalize
-- `[V]`: Toggle Voice Synthesis (TTS on/off)
-- `[H]`: Switch Target Spoken Language (English $\leftrightarrow$ Hindi)
-- `[P]`: Simulate hearing partner reply in conversation context
 
-### 4. Running Complete Test Suite
+| Key | Action |
+| :--- | :--- |
+| `Q` | Quit application |
+| `C` | Clear current sentence buffer |
+| `Enter` | Commit current sentence to dialogue history and vocalize |
+| `V` | Toggle Voice Synthesis (TTS on/off) |
+| `H` | Switch Target Language (English ↔ Hindi) |
+| `P` | Simulate hearing partner reply in conversation context |
+
+### 4. Dataset Verification, Training & Diagnostics
+
+```powershell
+# Verify Sign Language MNIST dataset loader (downloads via kagglehub if not present locally)
+python backend/data_collection/mnist_dataset.py
+
+# Train Sign Language MNIST CNN and Random Forest models
+python train_mnist.py
+
+# Run camera and hand detection diagnostic
+python diagnose_camera.py
+```
+
+### 5. Run the Test Suite
+
 ```powershell
 pytest backend/tests/ -v
 ```
-*Current test suite status: **174 passed (100% pass rate)**.*
-#   G e s t u r e s  
- 
