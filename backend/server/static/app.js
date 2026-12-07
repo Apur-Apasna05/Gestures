@@ -1,13 +1,18 @@
 /**
  * Samvaad — Accessibility Web Client Application
  * Real-time WebSocket telemetry, camera streaming, and two-way multimodal chat.
+ * Supports same-origin FastAPI hosting as well as static GitHub Pages + remote backend URL.
  */
 
+const STORAGE_BACKEND_KEY = "samvaad_backend_url";
+
 let ws = null;
+let reconnectTimer = null;
 let currentLanguage = "ENGLISH";
 let isHighContrast = false;
 let isCameraActive = false;
 let videoStream = null;
+let localTurns = [];
 
 // DOM Elements
 const webcamVideo = document.getElementById("webcamVideo");
@@ -36,6 +41,14 @@ const speakNowBtn = document.getElementById("speakNowBtn");
 const activeTopicText = document.getElementById("activeTopicText");
 const ttsStatusBadge = document.getElementById("ttsStatusBadge");
 const ttsStatusText = document.getElementById("ttsStatusText");
+const backendStatusBadge = document.getElementById("backendStatusBadge");
+const backendStatusText = document.getElementById("backendStatusText");
+
+const backendConnectBar = document.getElementById("backendConnectBar");
+const backendUrlInput = document.getElementById("backendUrlInput");
+const connectBackendBtn = document.getElementById("connectBackendBtn");
+const disconnectBackendBtn = document.getElementById("disconnectBackendBtn");
+const backendConnectHint = document.getElementById("backendConnectHint");
 
 const transcriptLog = document.getElementById("transcriptLog");
 const clearTranscriptBtn = document.getElementById("clearTranscriptBtn");
@@ -46,15 +59,109 @@ const langSwitchBtn = document.getElementById("langSwitchBtn");
 const langBtnText = document.getElementById("langBtnText");
 const themeToggleBtn = document.getElementById("themeToggleBtn");
 
+function isStaticHost() {
+  const host = window.location.hostname || "";
+  return host.endsWith("github.io") || window.location.protocol === "file:";
+}
+
+function normalizeBackendUrl(rawUrl) {
+  const trimmed = (rawUrl || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+function getInitialBackendUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const queryUrl = normalizeBackendUrl(params.get("backend"));
+  if (queryUrl) {
+    localStorage.setItem(STORAGE_BACKEND_KEY, queryUrl);
+    return queryUrl;
+  }
+  const savedUrl = normalizeBackendUrl(localStorage.getItem(STORAGE_BACKEND_KEY));
+  if (savedUrl) return savedUrl;
+  return "";
+}
+
+let backendBaseUrl = getInitialBackendUrl();
+
+function buildApiUrl(path) {
+  return backendBaseUrl ? `${backendBaseUrl}${path}` : path;
+}
+
+function buildWsUrl() {
+  if (backendBaseUrl) {
+    const parsed = new URL(backendBaseUrl);
+    const protocol = parsed.protocol === "https:" ? "wss:" : "ws:";
+    return `${protocol}//${parsed.host}/ws/telemetry`;
+  }
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${protocol}//${window.location.host}/ws/telemetry`;
+}
+
+function updateBackendUI(state, detail) {
+  if (!backendStatusText || !backendStatusBadge) return;
+  if (state === "connected") {
+    backendStatusText.textContent = "BACKEND: LIVE";
+    backendStatusBadge.style.color = "var(--accent-green)";
+    if (backendConnectHint) {
+      backendConnectHint.textContent = detail || `Connected to ${backendBaseUrl || window.location.origin}`;
+    }
+    if (backendConnectBar && !isStaticHost() && !backendBaseUrl) {
+      backendConnectBar.classList.add("hidden");
+    }
+  } else if (state === "connecting") {
+    backendStatusText.textContent = "BACKEND: CONNECTING";
+    backendStatusBadge.style.color = "var(--accent-orange)";
+    if (backendConnectHint) {
+      backendConnectHint.textContent = detail || "Connecting to Samvaad FastAPI server...";
+    }
+  } else {
+    backendStatusText.textContent = "BACKEND: STANDALONE";
+    backendStatusBadge.style.color = "var(--text-secondary)";
+    if (backendConnectBar && isStaticHost()) {
+      backendConnectBar.classList.remove("hidden");
+    }
+    if (backendConnectHint) {
+      backendConnectHint.textContent =
+        detail ||
+        "Running in browser standalone mode. Paste a hosted FastAPI backend URL (e.g. Render/Railway) to stream live telemetry.";
+    }
+  }
+}
+
 // 1. WebSocket Telemetry Connection
 function connectWebSocket() {
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  const wsUrl = `${protocol}//${window.location.host}/ws/telemetry`;
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  if (ws) {
+    ws.onclose = null;
+    ws.close();
+    ws = null;
+  }
 
-  ws = new WebSocket(wsUrl);
+  // On static hosts (like GitHub Pages), wait until user configures a backend URL
+  if (isStaticHost() && !backendBaseUrl) {
+    updateBackendUI("standalone");
+    return;
+  }
+
+  const wsUrl = buildWsUrl();
+  updateBackendUI("connecting", `Connecting to ${wsUrl}...`);
+
+  try {
+    ws = new WebSocket(wsUrl);
+  } catch (err) {
+    console.error("[WS] Invalid WebSocket URL:", err);
+    updateBackendUI("standalone", "Invalid backend URL. Please check the server address.");
+    return;
+  }
 
   ws.onopen = () => {
     console.log("[WS] Connected to Samvaad Telemetry Server.");
+    updateBackendUI("connected");
   };
 
   ws.onmessage = (event) => {
@@ -67,8 +174,12 @@ function connectWebSocket() {
   };
 
   ws.onclose = () => {
-    console.warn("[WS] Disconnected. Reconnecting in 2 seconds...");
-    setTimeout(connectWebSocket, 2000);
+    if (isStaticHost() && !backendBaseUrl) {
+      updateBackendUI("standalone");
+      return;
+    }
+    updateBackendUI("standalone", `Backend unreachable (${backendBaseUrl || window.location.host}). Retrying in 5s...`);
+    reconnectTimer = setTimeout(connectWebSocket, 5000);
   };
 
   ws.onerror = (err) => {
@@ -171,37 +282,60 @@ function renderDialogueHistory(history) {
   transcriptLog.scrollTop = transcriptLog.scrollHeight;
 }
 
+function speakWithBrowserTTS(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = currentLanguage === "HINDI" ? "hi-IN" : "en-US";
+  window.speechSynthesis.speak(utterance);
+}
+
 // 3. User Controls & Actions
 async function sendPartnerReply(text) {
   if (!text || !text.trim()) return;
+  const cleanText = text.trim();
 
-  try {
-    const res = await fetch("/api/partner_turn", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: text.trim(), is_question: text.includes("?") }),
-    });
+  if (!isStaticHost() || backendBaseUrl) {
+    try {
+      const res = await fetch(buildApiUrl("/api/partner_turn"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: cleanText, is_question: cleanText.includes("?") }),
+      });
 
-    if (res.ok) {
-      partnerInput.value = "";
+      if (res.ok) {
+        partnerInput.value = "";
+        return;
+      }
+    } catch (err) {
+      console.error("Failed to send partner turn to backend:", err);
     }
-  } catch (err) {
-    console.error("Failed to send partner turn:", err);
   }
+
+  // Standalone browser fallback when no backend is connected
+  localTurns.push(`[Partner] ${cleanText}`);
+  renderDialogueHistory(localTurns);
+  speechOutputText.textContent = `"${cleanText}"`;
+  rawSentenceText.textContent = "Mode: Browser Standalone";
+  partnerInput.value = "";
 }
 
 async function triggerSpeak() {
   const currentText = speechOutputText.textContent.replace(/^"|"$/g, "").trim();
   if (!currentText || currentText.startsWith("(")) return;
 
-  try {
-    await fetch("/api/speak", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: currentText }),
-    });
-  } catch (err) {
-    console.error("Failed to trigger TTS:", err);
+  speakWithBrowserTTS(currentText);
+
+  if (!isStaticHost() || backendBaseUrl) {
+    try {
+      await fetch(buildApiUrl("/api/speak"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: currentText }),
+      });
+    } catch (err) {
+      console.error("Failed to trigger backend TTS:", err);
+    }
   }
 }
 
@@ -247,8 +381,38 @@ async function toggleWebcam() {
       cameraToggleBtn.textContent = "Camera On";
     } catch (err) {
       console.warn("Local camera access notice:", err);
+      cameraToggleBtn.textContent = "Camera Unavailable";
     }
   }
+}
+
+async function applyBackendUrl() {
+  const normalized = normalizeBackendUrl(backendUrlInput ? backendUrlInput.value : "");
+  if (!normalized) return;
+
+  backendBaseUrl = normalized;
+  localStorage.setItem(STORAGE_BACKEND_KEY, backendBaseUrl);
+
+  try {
+    const res = await fetch(buildApiUrl("/api/status"));
+    if (res.ok) {
+      const status = await res.json();
+      if (status.active_topic) {
+        activeTopicText.textContent = `TOPIC: ${status.active_topic}`;
+      }
+    }
+  } catch (err) {
+    console.warn("Could not fetch /api/status from remote backend:", err);
+  }
+
+  connectWebSocket();
+}
+
+function disconnectBackend() {
+  backendBaseUrl = "";
+  localStorage.removeItem(STORAGE_BACKEND_KEY);
+  if (backendUrlInput) backendUrlInput.value = "";
+  connectWebSocket();
 }
 
 // Event Listeners
@@ -271,12 +435,36 @@ themeToggleBtn.addEventListener("click", toggleTheme);
 langSwitchBtn.addEventListener("click", switchLanguage);
 cameraToggleBtn.addEventListener("click", toggleWebcam);
 
+if (backendStatusBadge && backendConnectBar) {
+  backendStatusBadge.addEventListener("click", () => {
+    backendConnectBar.classList.toggle("hidden");
+  });
+}
+if (connectBackendBtn) {
+  connectBackendBtn.addEventListener("click", applyBackendUrl);
+}
+if (disconnectBackendBtn) {
+  disconnectBackendBtn.addEventListener("click", disconnectBackend);
+}
+if (backendUrlInput) {
+  backendUrlInput.value = backendBaseUrl;
+  backendUrlInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      applyBackendUrl();
+    }
+  });
+}
+
 clearTranscriptBtn.addEventListener("click", () => {
+  localTurns = [];
   transcriptLog.innerHTML = `<div class="turn-item turn-system">Transcript cleared.</div>`;
 });
 
 // Initialize on page load
 window.addEventListener("DOMContentLoaded", () => {
+  if (backendConnectBar && !isStaticHost() && !backendBaseUrl) {
+    backendConnectBar.classList.add("hidden");
+  }
   connectWebSocket();
   toggleWebcam(); // Auto start camera
 });

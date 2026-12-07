@@ -159,3 +159,19 @@ python diagnose_camera.py
 ```powershell
 pytest backend/tests/ -v
 ```
+
+---
+
+## Deploying Online (GitHub Pages + FastAPI Backend)
+
+GitHub Pages serves static HTML/CSS/JS only (it cannot execute Python/FastAPI directly):
+
+1. **Frontend (GitHub Pages)**:
+   - In your GitHub repo **Settings → Pages**, set **Source** to `Deploy from a branch`, branch `main`, folder `/ (root)`.
+   - GitHub Pages will serve `index.html` at `https://<username>.github.io/Gestures/` (instead of showing `README.md`).
+2. **Backend (Render / Railway / Cloud Host)**:
+   - Deploy this repo as a Python web service using the included `Procfile` / start command:
+     ```bash
+     uvicorn backend.server.app:app --host 0.0.0.0 --port $PORT
+     ```
+   - Paste your hosted backend URL (e.g. `https://your-app.onrender.com`) into the **FastAPI Backend Connection** bar at the top of the GitHub Pages site and click **Connect** (or append `?backend=https://your-app.onrender.com` to the URL).

@@ -581,3 +581,53 @@ body {
   padding: 4px 10px;
   font-size: 0.78rem;
 }
+
+/* Remote Backend Connection Bar */
+.backend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.backend-bar.hidden {
+  display: none;
+}
+
+.backend-bar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.backend-bar-hint {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.backend-bar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 640px;
+  justify-content: flex-end;
+}
+
+.backend-bar-controls .input-text {
+  min-width: 240px;
+}
+
+.status-pill-clickable {
+  cursor: pointer;
+}
+
+.status-pill-clickable:hover {
+  border-color: var(--accent-cyan);
+}

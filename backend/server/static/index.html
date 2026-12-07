@@ -36,6 +36,9 @@
         <div class="status-pill" id="ttsStatusBadge">
           <span id="ttsStatusText">TTS: READY</span>
         </div>
+        <button class="status-pill status-pill-clickable" id="backendStatusBadge" title="Configure Backend Server URL" type="button">
+          <span id="backendStatusText">BACKEND: LOCAL</span>
+        </button>
         <button class="btn btn-secondary" id="langSwitchBtn" title="Switch Language">
           <span id="langBtnText">LANG: ENGLISH</span>
         </button>
@@ -56,6 +59,18 @@
     </header>
 
     <!-- Main Dashboard Grid -->
+    <section class="backend-bar hidden" id="backendConnectBar" aria-label="Backend Connection">
+      <div class="backend-bar-info">
+        <span class="card-label">FASTAPI BACKEND CONNECTION</span>
+        <span class="backend-bar-hint" id="backendConnectHint">Connect to a hosted Samvaad FastAPI server (Render / Railway / ngrok) for live WebSocket telemetry.</span>
+      </div>
+      <div class="backend-bar-controls">
+        <input type="url" id="backendUrlInput" class="input-text" placeholder="https://your-samvaad-backend.onrender.com" autocomplete="off">
+        <button class="btn btn-primary" id="connectBackendBtn" type="button">Connect</button>
+        <button class="btn btn-outline" id="disconnectBackendBtn" type="button">Disconnect</button>
+      </div>
+    </section>
+
     <main class="dashboard-grid" role="main">
       <!-- Left Column: Camera & Live Recognition -->
       <section class="viewport-section" aria-labelledby="viewportTitle">
